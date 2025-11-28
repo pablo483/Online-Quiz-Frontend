@@ -18,7 +18,8 @@ const SubCategory = () => {
   const { getRole } = useAuth()
   const navigate = useNavigate()
   
-  const isAdmin = getRole && getRole() === 'ROLE_ADMIN'
+  const role = getRole && getRole()
+  const isPrivileged = role === 'ROLE_ADMIN' || role === 'ROLE_SUPER_ADMIN'
 
   const fetchSubcategories = async () => {
     setLoading(true)
@@ -80,7 +81,8 @@ const SubCategory = () => {
       closeModal()
       fetchSubcategories()
     } catch (err) {
-      toast.error('Failed to save subcategory')
+      const msg = (err?.response?.data?.message) || (typeof err?.response?.data === 'string' ? err.response.data : null) || 'Failed to save subcategory'
+      toast.error(msg)
     }
   }
 
@@ -130,7 +132,7 @@ const SubCategory = () => {
       </button>
       <h2 className="text-2xl font-bold text-blue-700 text-center mb-6 flex items-center justify-center gap-4">
         Subcategories
-        {isAdmin && (
+        {isPrivileged && (
           <button onClick={openAddModal} className="ml-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 transition" title="Add Subcategory">
             <Plus size={24} />
           </button>
@@ -144,7 +146,7 @@ const SubCategory = () => {
               <Layers className="text-gray-400 mr-2" size={16} />
               <span className="text-lg font-bold text-blue-600">{sub.name}</span>
             </div>
-            {isAdmin && (
+            {isPrivileged && (
               <div className="absolute top-2 right-2 flex gap-2 z-10" onClick={e => e.stopPropagation()}>
                 <button onClick={() => openEditModal(sub)} className="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-full p-1" title="Edit">
                   <Pencil size={18} />

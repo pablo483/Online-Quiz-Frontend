@@ -12,12 +12,16 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Questions from './pages/Questions'
 import About from './pages/About'
+import UserManagement from './pages/UserManagement'
+import Dashboard from './pages/Dashboard'
 function App() {
   const { refreshToken } = useAuth()
 
   return (
     <>
-    <Navbar />
+    
+      
+      <Navbar />
   
        <Routes>
        <Route path='/' element={refreshToken ? <Home /> : <Navigate to="/login" />} />
@@ -28,6 +32,8 @@ function App() {
        <Route path='/subcategory/:categoryId' element={refreshToken ? <SubCategory /> : <Navigate to="/login" />} />
        <Route path='/questions/:categoryId/:subcategoryId' element={refreshToken ? <Questions /> : <Navigate to="/login" />} />
        <Route path='/about' element={<About />} />
+       <Route path='/user-management' element={refreshToken ? <UserManagement /> : <Navigate to="/login" />} />
+       <Route path='/dashboard' element={refreshToken ? <Dashboard /> : <Navigate to="/login" />} />
        </Routes>
       
         <ToastContainer position="top-right" autoClose={3000} />

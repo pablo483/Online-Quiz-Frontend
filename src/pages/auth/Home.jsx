@@ -5,7 +5,7 @@ const Home = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden">
       {/* Animated Gradient Background */}
-      <div className="absolute inset-0 -z-10 animate-gradient bg-gradient-to-br from-blue-200 via-blue-100 to-purple-200" style={{backgroundSize:'200% 200%'}} />
+      <div className="absolute inset-0 -z-10 animate-gradient bg-white" style={{backgroundSize:'200% 200%'}} />
       <div className="bg-white bg-opacity-90 rounded-3xl shadow-2xl p-10 max-w-2xl w-full flex flex-col items-center relative overflow-hidden">
         <div className="z-10 flex flex-col items-center">
           {/* Animated Brain Emoji with Constant Movement */}

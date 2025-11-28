@@ -27,7 +27,8 @@ const Questions = () => {
   const [selectedId, setSelectedId] = useState(null)
   const { getRole } = useAuth()
   
-  const isAdmin = getRole && getRole() === 'ROLE_ADMIN'
+  const role = getRole && getRole()
+  const isPrivileged = role === 'ROLE_ADMIN' || role === 'ROLE_SUPER_ADMIN'
 
   useEffect(() => {
     if (!subcategoryId) return
@@ -63,10 +64,10 @@ const Questions = () => {
     }
     
     fetchQuestions()
-    if (!isAdmin) {
+    if (!isPrivileged) {
       fetchUserAnswers()
     }
-  }, [subcategoryId, isAdmin])
+  }, [subcategoryId, isPrivileged])
 
   const openAddModal = () => {
     setForm({
@@ -157,7 +158,8 @@ const Questions = () => {
       const res = await api.get(`/api/questions/subcategory/${subcategoryId}`)
       setQuestions(res.data)
     } catch (err) {
-      toast.error('Failed to save question')
+      const msg = (err?.response?.data?.message) || (typeof err?.response?.data === 'string' ? err.response.data : null) || 'Failed to save question'
+      toast.error(msg)
     }
   }
 
@@ -179,7 +181,7 @@ const Questions = () => {
     // Prevent re-clicking the same wrong option, allow if retrying with a different option
     if (alreadyAttempted?.correct || alreadyAttempted?.selectedOption === selectedOption) return
     // Check if user is admin - admins cannot submit answers
-    if (isAdmin) {
+    if (isPrivileged) {
       toast.info('Admins cannot submit answers to questions. You can only add and manage questions.')
       return
     }
@@ -238,14 +240,14 @@ const Questions = () => {
       </button>
       <h2 className="text-2xl font-bold text-blue-700 text-center mb-6 flex items-center justify-center gap-4">
         Questions
-        {isAdmin && (
+        {isPrivileged && (
           <button onClick={openAddModal} className="ml-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 transition" title="Add Question">
             <Plus size={24} />
           </button>
         )}
       </h2>
       <div className="max-w-3xl mx-auto space-y-8">
-        {isAdmin && (
+        {isPrivileged && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
             <div className="flex items-center">
               <div className="flex-shrink-0">
@@ -263,7 +265,7 @@ const Questions = () => {
         )}
         {questions.map((q, idx) => (
           <div key={q.id} className="bg-white rounded-lg shadow-md p-6 relative">
-            {isAdmin && (
+            {isPrivileged && (
               <div className="absolute top-2 right-2 flex gap-2 z-10" onClick={e => e.stopPropagation()}>
                 <button onClick={() => openEditModal(q)} className="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-full p-1" title="Edit">
                   <Pencil size={18} />
@@ -284,7 +286,7 @@ const Questions = () => {
                   <button
                     key={opt}
                     className={`px-4 py-2 rounded transition text-left ${
-                      isAdmin 
+                      isPrivileged 
                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
                         : isClickedOption && isCorrect
                           ? 'bg-green-100 text-green-700'
@@ -293,8 +295,8 @@ const Questions = () => {
                             : 'bg-blue-100 hover:bg-blue-200 text-blue-700'
                     }`}
                     onClick={() => handleAnswer(q.id, opt)}
-                    disabled={isAdmin || (isClickedOption && isCorrect)} // Disable for admins or if correct
-                    title={isAdmin ? 'Admins cannot answer questions' : ''}
+                    disabled={isPrivileged || (isClickedOption && isCorrect)} // Disable for admins or if correct
+                    title={isPrivileged ? 'Admins cannot answer questions' : ''}
                   >
                     {opt}. {q[`option${opt}`]}
                   </button>

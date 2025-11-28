@@ -17,7 +17,8 @@ const Category = () => {
   const navigate = useNavigate()
   const { getRole } = useAuth()
   
-  const isAdmin = getRole && getRole() === 'ROLE_ADMIN'
+  const role = getRole && getRole()
+  const isPrivileged = role === 'ROLE_ADMIN' || role === 'ROLE_SUPER_ADMIN'
 
   const fetchCategories = async () => {
     setLoading(true)
@@ -82,7 +83,8 @@ const Category = () => {
       closeModal()
       fetchCategories()
     } catch (err) {
-      toast.error('Failed to save category')
+      const msg = (err?.response?.data?.message) || (typeof err?.response?.data === 'string' ? err.response.data : null) || 'Failed to save category'
+      toast.error(msg)
     }
   }
 
@@ -116,10 +118,10 @@ const Category = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-blue-300 py-8 px-4">
-      <h2 className="text-3xl font-bold text-blue-700 text-center mb-8 flex items-center justify-center gap-4">
+    <div className="min-h-screen py-8 px-4 bg-white">
+      <h2 className="text-3xl font-bold text-gray-800 text-center mb-8 flex items-center justify-center gap-4">
         Categories
-        {isAdmin && (
+        {isPrivileged && (
           <button onClick={openAddModal} className="ml-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 transition" title="Add Category">
             <Plus size={24} />
           </button>
@@ -127,20 +129,20 @@ const Category = () => {
       </h2>
       <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 max-w-6xl mx-auto">
         {categories.map((cat) => (
-          <div key={cat.id} className="bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:scale-105 transition-transform cursor-pointer border border-blue-100 relative" onClick={() => navigate(`/subcategory/${cat.id}`)}>
-            <Folder className="text-blue-500 mb-3" size={40} />
+          <div key={cat.id} className="bg-white rounded-xl shadow-lg p-6 flex flex-col items-center hover:scale-105 transition-transform cursor-pointer border border-gray-200 relative" onClick={() => navigate(`/subcategory/${cat.id}`)}>
+            <Folder className="text-blue-600 mb-3" size={40} />
             {/* <div className="flex items-center mb-2">
               <Hash className="text-gray-400 mr-2" size={18} />
               <span className="text-lg font-semibold text-blue-800">{cat.id}</span>
             </div> */}
             <div className="flex items-center mb-2">
               <Tag className="text-gray-400 mr-2" size={18} />
-              <span className="text-xl font-bold text-blue-600">{cat.name}</span>
+              <span className="text-xl font-bold text-gray-800">{cat.name}</span>
             </div>
             <div className="flex items-center mb-2">
-              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">{cat.type}</span>
+              <span className="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide">{cat.type}</span>
             </div>
-            {isAdmin && (
+            {isPrivileged && (
               <div className="absolute top-2 right-2 flex gap-2 z-10" onClick={e => e.stopPropagation()}>
                 <button onClick={() => openEditModal(cat)} className="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 rounded-full p-1" title="Edit">
                   <Pencil size={18} />
@@ -160,15 +162,15 @@ const Category = () => {
             <button onClick={closeModal} className="absolute top-2 right-2 text-gray-400 hover:text-gray-600">
               <X size={24} />
             </button>
-            <h3 className="text-2xl font-bold text-blue-700 mb-4 text-center">{editMode ? 'Edit Category' : 'Add Category'}</h3>
+            <h3 className="text-2xl font-bold text-gray-800 mb-4 text-center">{editMode ? 'Edit Category' : 'Add Category'}</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-gray-700 mb-1">Name</label>
-                <input type="text" name="name" value={form.name} onChange={handleFormChange} className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400" required />
+                <input type="text" name="name" value={form.name} onChange={handleFormChange} className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-600" required />
               </div>
               <div>
                 <label className="block text-gray-700 mb-1">Type</label>
-                <input type="text" name="type" value={form.type} onChange={handleFormChange} className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-400" required />
+                <input type="text" name="type" value={form.type} onChange={handleFormChange} className="w-full border rounded px-3 py-2 outline-none focus:ring-2 focus:ring-blue-600" required />
               </div>
               <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition-colors">
                 {editMode ? 'Update' : 'Add'}
